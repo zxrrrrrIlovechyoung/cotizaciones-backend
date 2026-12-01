@@ -37,3 +37,19 @@ func (uc *ClienteUseCase) Create(ctx context.Context, c *domain.Cliente) (*domai
 	}
 	return uc.repo.Create(ctx, c)
 }
+
+// Delete elimina un cliente del directorio. Como protección, no permite borrar
+// un cliente que todavía tiene cotizaciones vigentes asociadas (activas o
+// archivadas): de lo contrario esas cotizaciones quedarían huérfanas, pues
+// id_cliente no tiene llave foránea. Las cotizaciones eliminadas (soft-delete)
+// no bloquean el borrado.
+func (uc *ClienteUseCase) Delete(ctx context.Context, id int64) error {
+	historial, err := uc.repo.Cotizaciones(ctx, id)
+	if err != nil {
+		return err // incluye domain.ErrClienteNotFound si el cliente no existe
+	}
+	if len(historial.Cotizaciones) > 0 {
+		return domain.ErrClienteConCotizaciones
+	}
+	return uc.repo.Delete(ctx, id)
+}

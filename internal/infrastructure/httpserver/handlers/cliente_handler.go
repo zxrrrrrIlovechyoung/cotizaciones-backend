@@ -127,3 +127,22 @@ func (h *ClienteHandler) Create(c fiber.Ctx) error {
 
 	return c.Status(fiber.StatusCreated).JSON(toClienteResponse(*creado))
 }
+
+func (h *ClienteHandler) Delete(c fiber.Ctx) error {
+	id, err := strconv.ParseInt(c.Params("id"), 10, 64)
+	if err != nil || id < 1 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "id inválido"})
+	}
+
+	if err := h.uc.Delete(c.Context(), id); err != nil {
+		if errors.Is(err, domain.ErrClienteNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "cliente no encontrado"})
+		}
+		if errors.Is(err, domain.ErrClienteConCotizaciones) {
+			return c.Status(fiber.StatusConflict).JSON(fiber.Map{"error": "El cliente tiene cotizaciones asociadas y no puede eliminarse."})
+		}
+		return internalError(c, "eliminar cliente", err)
+	}
+
+	return c.SendStatus(fiber.StatusNoContent)
+}

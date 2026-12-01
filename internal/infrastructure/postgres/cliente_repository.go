@@ -60,6 +60,19 @@ func (r *ClienteRepository) Create(ctx context.Context, c *domain.Cliente) (*dom
 	return c, nil
 }
 
+func (r *ClienteRepository) Delete(ctx context.Context, id int64) error {
+	tag, err := r.db.Exec(ctx,
+		`DELETE FROM clientes WHERE id = $1 AND owner_id = $2`,
+		id, domain.Owner(ctx))
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return domain.ErrClienteNotFound
+	}
+	return nil
+}
+
 func (r *ClienteRepository) Cotizaciones(ctx context.Context, id int64) (domain.HistorialCliente, error) {
 	owner := domain.Owner(ctx)
 	historial := domain.HistorialCliente{FoliosEliminados: make([]string, 0)}

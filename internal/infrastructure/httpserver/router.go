@@ -134,6 +134,7 @@ func NewRouter(deps RouterDeps) *fiber.App {
 	api.Get("/clientes", protected, deps.ClienteHandler.List)
 	api.Get("/clientes/:id/cotizaciones", protected, deps.ClienteHandler.Cotizaciones)
 	api.Post("/clientes", protected, deps.ClienteHandler.Create)
+	api.Delete("/clientes/:id", protected, deps.ClienteHandler.Delete)
 
 	api.Get("/cotizaciones", protected, deps.CotizacionHandler.List)
 	api.Get("/cotizaciones/por-vencer", protected, deps.PerfilHandler.AlertasVencimiento)

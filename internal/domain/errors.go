@@ -11,8 +11,9 @@ var (
 	ErrContrasenaInvalida         = errors.New("Usa de 8 a 20 caracteres, con mayúscula, minúscula, número y carácter especial. Máximo 72 bytes")
 	ErrContrasenaSinCambios       = errors.New("La nueva contraseña debe ser distinta de la actual")
 
-	ErrClienteNotFound = errors.New("cliente no encontrado")
-	ErrClienteInvalido = errors.New("datos de cliente inválidos")
+	ErrClienteNotFound        = errors.New("cliente no encontrado")
+	ErrClienteInvalido        = errors.New("datos de cliente inválidos")
+	ErrClienteConCotizaciones = errors.New("el cliente tiene cotizaciones asociadas y no puede eliminarse")
 
 	ErrCotizacionNotFound  = errors.New("cotización no encontrada")
 	ErrCotizacionInvalida  = errors.New("datos de cotización inválidos")
